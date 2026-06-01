@@ -1,0 +1,38 @@
+{
+  "_comment": "Необязательно. Переопределите, если скрипт не угадал колонку.",
+  "filePatterns": {
+    "products": ["tovar", "товар", "product", "goods"],
+    "users": ["user", "пользов", "client", "login"]
+  },
+  "columns": {
+    "products": {
+      "name": ["наименование товара", "наименование", "название", "name"],
+      "description": ["описание товара", "описание", "description"],
+      "price": ["цена", "price"],
+      "unit": ["единица измерения", "единица", "unit"],
+      "quantityInStock": ["кол-во на складе", "количество", "остаток", "quantity"],
+      "discountPercentage": ["действующая скидка", "скидка", "discount"],
+      "categoryName": ["категория товара", "категория", "category"],
+      "manufacturerName": ["производитель", "manufacturer"],
+      "supplierName": ["поставщик", "supplier"],
+      "photoPath": ["фото", "photo", "изображение"],
+      "article": ["артикул", "article", "код"]
+    },
+    "users": {
+      "login": ["логин", "login"],
+      "password": ["пароль", "password"],
+      "fullName": ["фио", "ф.и.о", "полное имя", "fullname", "имя"],
+      "roleName": ["роль", "role", "role_name"]
+    }
+  },
+  "roleAliases": {
+    "администратор": "ADMIN",
+    "admin": "ADMIN",
+    "менеджер": "MANAGER",
+    "manager": "MANAGER",
+    "клиент": "CLIENT",
+    "client": "CLIENT",
+    "гость": "GUEST",
+    "guest": "GUEST"
+  }
+}

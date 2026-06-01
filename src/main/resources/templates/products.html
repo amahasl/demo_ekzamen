@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle}">Каталог — ООО ЧитайГород</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            background-color: #FFFFFF;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #ABCFCE;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .btn {
+            padding: 8px 16px;
+            background-color: #546F94;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 4px;
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        main {
+            padding: 24px;
+        }
+        .toolbar {
+            background-color: #ABCFCE;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .toolbar label {
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .toolbar input,
+        .toolbar select {
+            margin-right: 16px;
+            margin-bottom: 8px;
+            padding: 6px;
+            font-family: "Comic Sans MS", cursive, sans-serif;
+        }
+        .admin-actions {
+            margin-bottom: 16px;
+        }
+        .message-success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+        .message-error {
+            background-color: #ffcccc;
+            color: #990000;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background-color: #546F94;
+            color: #FFFFFF;
+            padding: 10px;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+            vertical-align: middle;
+        }
+        tr.product-row {
+            background-color: #FFFFFF;
+        }
+        tr.product-row.high-discount {
+            background-color: #23E1EF;
+        }
+        tr.product-row.out-of-stock {
+            background-color: #808080;
+            color: #FFFFFF;
+        }
+        tr.product-row.hidden-row {
+            display: none;
+        }
+        .product-photo {
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+        }
+        .price-old {
+            text-decoration: line-through;
+            color: #FF0000;
+        }
+        .price-new {
+            color: #000000;
+            font-weight: bold;
+        }
+        .actions-cell form {
+            display: inline;
+        }
+        .btn-small {
+            padding: 4px 10px;
+            font-size: 0.85rem;
+        }
+        .btn-danger {
+            background-color: #8b0000;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>ООО «ЧитайГород» — Каталог</h1>
+    <div class="user-info">
+        <span th:text="${sessionUser.fullName}">ФИО</span>
+        <a th:href="@{/logout}" class="btn">Выход</a>
+    </div>
+</header>
+
+<main>
+    <div th:if="${successMessage}" class="message-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="message-error" th:text="${errorMessage}"></div>
+
+    <div class="admin-actions" th:if="${sessionUser.admin}">
+        <a th:href="@{/products/add}" class="btn">Добавить товар</a>
+    </div>
+
+    <div class="toolbar">
+        <label for="searchInput">Поиск</label>
+        <input type="text" id="searchInput" placeholder="Название или описание"/>
+
+        <label for="sortSelect">Сортировка</label>
+        <select id="sortSelect">
+            <option value="name-asc">По названию (А–Я)</option>
+            <option value="price-asc">По цене (возр.)</option>
+            <option value="price-desc">По цене (убыв.)</option>
+            <option value="qty-asc">По количеству (возр.)</option>
+            <option value="qty-desc">По количеству (убыв.)</option>
+        </select>
+
+        <label for="discountFilter">Скидка</label>
+        <select id="discountFilter">
+            <option value="all">Все</option>
+            <option value="0-12.99">0–12,99%</option>
+            <option value="13-16.99">13–16,99%</option>
+            <option value="17+">17% и более</option>
+        </select>
+
+        <label for="supplierFilter">Поставщик</label>
+        <select id="supplierFilter">
+            <option value="all">Все поставщики</option>
+            <option th:each="s : ${suppliers}"
+                    th:value="${s.name}"
+                    th:text="${s.name}"></option>
+        </select>
+    </div>
+
+    <table id="productTable">
+        <thead>
+        <tr>
+            <th>Фото</th>
+            <th>Название</th>
+            <th>Категория</th>
+            <th>Описание</th>
+            <th>Цена</th>
+            <th>Ед.</th>
+            <th>На складе</th>
+            <th>Скидка</th>
+            <th>Поставщик</th>
+            <th th:if="${sessionUser.admin}">Действия</th>
+        </tr>
+        </thead>
+        <tbody id="productTableBody">
+        <tr th:each="p : ${products}"
+            class="product-row"
+            th:classappend="${p.quantityInStock == 0} ? ' out-of-stock' : (${p.discountPercentage != null and p.discountPercentage > 25} ? ' high-discount' : '')"
+            th:attr="data-name=${p.name},
+                     data-description=${p.description},
+                     data-price=${p.price},
+                     data-discounted=${p.discountedPrice},
+                     data-quantity=${p.quantityInStock},
+                     data-discount=${p.discountPercentage},
+                     data-supplier=${p.supplier.name}">
+            <td>
+                <img class="product-photo"
+                     th:src="${p.photoPath != null and !#strings.isEmpty(p.photoPath)} ? ${p.photoPath} : @{/images/picture.png}"
+                     th:onerror="this.src='/images/picture.png'"
+                     alt="Фото товара"/>
+            </td>
+            <td th:text="${p.name}"></td>
+            <td th:text="${p.category.name}"></td>
+            <td th:text="${p.description}"></td>
+            <td>
+                <span th:if="${p.discountPercentage != null and p.discountPercentage.doubleValue() > 0}">
+                    <span class="price-old"
+                          th:text="${#numbers.formatDecimal(p.price, 1, 2)} + ' ₽'"></span>
+                    <span class="price-new"
+                          th:text="${#numbers.formatDecimal(p.discountedPrice, 1, 2)} + ' ₽'"></span>
+                </span>
+                <span th:if="${p.discountPercentage == null or p.discountPercentage.doubleValue() <= 0}"
+                      th:text="${#numbers.formatDecimal(p.price, 1, 2)} + ' ₽'"></span>
+            </td>
+            <td th:text="${p.unit}"></td>
+            <td th:text="${p.quantityInStock}"></td>
+            <td th:text="${p.discountPercentage} + '%'"></td>
+            <td th:text="${p.supplier.name}"></td>
+            <td th:if="${sessionUser.admin}">
+                <a th:href="@{/products/edit/{id}(id=${p.id})}" class="btn btn-small">Изменить</a>
+                <form th:action="@{/products/delete/{id}(id=${p.id})}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-small btn-danger"
+                            onclick="return confirm('Удалить этот товар?');">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<script>
+    (function () {
+        var searchInput = document.getElementById('searchInput');
+        var sortSelect = document.getElementById('sortSelect');
+        var discountFilter = document.getElementById('discountFilter');
+        var supplierFilter = document.getElementById('supplierFilter');
+        var tableBody = document.getElementById('productTableBody');
+
+        function parseNumber(value) {
+            var num = parseFloat(value);
+            if (isNaN(num)) {
+                return 0;
+            }
+            return num;
+        }
+
+        function matchesDiscountRange(discount, range) {
+            if (range === 'all') {
+                return true;
+            }
+            if (range === '0-12.99') {
+                return discount >= 0 && discount <= 12.99;
+            }
+            if (range === '13-16.99') {
+                return discount >= 13 && discount <= 16.99;
+            }
+            if (range === '17+') {
+                return discount >= 17;
+            }
+            return true;
+        }
+
+        function rowMatchesFilters(row) {
+            var query = searchInput.value.trim().toLowerCase();
+            var name = (row.getAttribute('data-name') || '').toLowerCase();
+            var description = (row.getAttribute('data-description') || '').toLowerCase();
+            var discount = parseNumber(row.getAttribute('data-discount'));
+            var supplier = row.getAttribute('data-supplier') || '';
+            var discountRange = discountFilter.value;
+            var supplierValue = supplierFilter.value;
+
+            var searchOk = true;
+            if (query.length > 0) {
+                searchOk = name.indexOf(query) >= 0 || description.indexOf(query) >= 0;
+            }
+            var discountOk = matchesDiscountRange(discount, discountRange);
+            var supplierOk = true;
+            if (supplierValue !== 'all') {
+                supplierOk = supplier === supplierValue;
+            }
+            return searchOk && discountOk && supplierOk;
+        }
+
+        function sortRows(rows) {
+            var sortValue = sortSelect.value;
+            var sorted = Array.prototype.slice.call(rows);
+            sorted.sort(function (a, b) {
+                var nameA = (a.getAttribute('data-name') || '').toLowerCase();
+                var nameB = (b.getAttribute('data-name') || '').toLowerCase();
+                var priceA = parseNumber(a.getAttribute('data-discounted'));
+                var priceB = parseNumber(b.getAttribute('data-discounted'));
+                var qtyA = parseNumber(a.getAttribute('data-quantity'));
+                var qtyB = parseNumber(b.getAttribute('data-quantity'));
+
+                if (sortValue === 'name-asc') {
+                    return nameA.localeCompare(nameB, 'ru');
+                }
+                if (sortValue === 'price-asc') {
+                    return priceA - priceB;
+                }
+                if (sortValue === 'price-desc') {
+                    return priceB - priceA;
+                }
+                if (sortValue === 'qty-asc') {
+                    return qtyA - qtyB;
+                }
+                if (sortValue === 'qty-desc') {
+                    return qtyB - qtyA;
+                }
+                return 0;
+            });
+            return sorted;
+        }
+
+        function applyFiltersAndSort() {
+            var rows = tableBody.querySelectorAll('tr.product-row');
+            var i;
+            for (i = 0; i < rows.length; i++) {
+                var row = rows[i];
+                if (rowMatchesFilters(row)) {
+                    row.classList.remove('hidden-row');
+                } else {
+                    row.classList.add('hidden-row');
+                }
+            }
+            var visibleRows = tableBody.querySelectorAll('tr.product-row:not(.hidden-row)');
+            var sorted = sortRows(visibleRows);
+            var j;
+            for (j = 0; j < sorted.length; j++) {
+                tableBody.appendChild(sorted[j]);
+            }
+        }
+
+        searchInput.addEventListener('input', applyFiltersAndSort);
+        sortSelect.addEventListener('change', applyFiltersAndSort);
+        discountFilter.addEventListener('change', applyFiltersAndSort);
+        supplierFilter.addEventListener('change', applyFiltersAndSort);
+    })();
+</script>
+</body>
+</html>

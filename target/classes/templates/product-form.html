@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle}">Форма товара</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            background-color: #FFFFFF;
+            margin: 0;
+        }
+        header {
+            background-color: #ABCFCE;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        main {
+            max-width: 720px;
+            margin: 24px auto;
+            padding: 24px;
+            background-color: #ABCFCE;
+            border-radius: 8px;
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            border: 1px solid #546F94;
+            border-radius: 4px;
+        }
+        textarea {
+            min-height: 80px;
+        }
+        .btn {
+            padding: 10px 20px;
+            background-color: #546F94;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 4px;
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 16px;
+            margin-right: 8px;
+        }
+        .error {
+            background-color: #ffcccc;
+            color: #990000;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1 th:text="${pageTitle}">Форма товара</h1>
+    <div class="user-info">
+        <span th:text="${sessionUser.fullName}">ФИО</span>
+        <a th:href="@{/logout}" class="btn">Выход</a>
+    </div>
+</header>
+
+<main>
+    <a th:href="@{/products}" class="btn">Назад</a>
+
+    <div th:if="${errorMessage}" class="error" th:text="${errorMessage}"></div>
+
+    <form th:object="${productForm}" method="post" id="productForm"
+          th:with="saveUrl=${productForm.id == null} ? @{/products/add} : @{/products/edit/{id}(id=${productForm.id})}"
+          th:action="${saveUrl}">
+        <input type="hidden" th:field="*{id}"/>
+
+        <label for="photoPath">Путь к фото (photoPath)</label>
+        <input type="text" id="photoPath" th:field="*{photoPath}" placeholder="/images/example.jpg"/>
+
+        <label for="name">Наименование</label>
+        <input type="text" id="name" th:field="*{name}" required="required"/>
+
+        <label for="description">Описание</label>
+        <textarea id="description" th:field="*{description}"></textarea>
+
+        <label for="price">Цена</label>
+        <input type="number" id="price" th:field="*{price}" step="0.01" min="0" required="required"/>
+
+        <label for="unit">Единица измерения</label>
+        <input type="text" id="unit" th:field="*{unit}" required="required" placeholder="шт"/>
+
+        <label for="quantityInStock">Количество на складе</label>
+        <input type="number" id="quantityInStock" th:field="*{quantityInStock}" min="0" required="required"/>
+
+        <label for="discountPercentage">Скидка (%)</label>
+        <input type="number" id="discountPercentage" th:field="*{discountPercentage}" step="0.01" min="0" required="required"/>
+
+        <label for="categoryId">Категория</label>
+        <select id="categoryId" th:field="*{categoryId}" required="required">
+            <option value="">— Выберите категорию —</option>
+            <option th:each="c : ${categories}"
+                    th:value="${c.id}"
+                    th:text="${c.name}"></option>
+        </select>
+
+        <label for="manufacturerId">Производитель</label>
+        <select id="manufacturerId" th:field="*{manufacturerId}" required="required">
+            <option value="">— Выберите производителя —</option>
+            <option th:each="m : ${manufacturers}"
+                    th:value="${m.id}"
+                    th:text="${m.name}"></option>
+        </select>
+
+        <label for="supplierId">Поставщик</label>
+        <select id="supplierId" th:field="*{supplierId}" required="required">
+            <option value="">— Выберите поставщика —</option>
+            <option th:each="s : ${suppliers}"
+                    th:value="${s.id}"
+                    th:text="${s.name}"></option>
+        </select>
+
+        <button type="submit" class="btn" th:text="${submitLabel}">Сохранить</button>
+        <a th:href="@{/products}" class="btn">Отмена</a>
+    </form>
+</main>
+
+<script>
+    (function () {
+        var form = document.getElementById('productForm');
+        form.addEventListener('submit', function (event) {
+            var price = parseFloat(document.getElementById('price').value);
+            var quantity = parseInt(document.getElementById('quantityInStock').value, 10);
+            if (isNaN(price) || price < 0) {
+                event.preventDefault();
+                alert('Ошибка: цена не может быть отрицательной.');
+                return false;
+            }
+            if (isNaN(quantity) || quantity < 0) {
+                event.preventDefault();
+                alert('Ошибка: количество на складе не может быть отрицательным.');
+                return false;
+            }
+            return true;
+        });
+    })();
+</script>
+</body>
+</html>

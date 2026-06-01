@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle}">Вход — ООО ЧитайГород</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            background-color: #FFFFFF;
+            margin: 0;
+            padding: 0;
+        }
+        .login-wrapper {
+            max-width: 420px;
+            margin: 80px auto;
+            padding: 32px;
+            background-color: #ABCFCE;
+            border-radius: 8px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 1.4rem;
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #546F94;
+            border-radius: 4px;
+            font-family: "Comic Sans MS", cursive, sans-serif;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            margin-top: 16px;
+            padding: 12px;
+            background-color: #546F94;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 4px;
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background-color: #546F94;
+            text-align: center;
+            text-decoration: none;
+        }
+        .error {
+            background-color: #ffcccc;
+            color: #990000;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="login-wrapper">
+    <h1>ООО «ЧитайГород»</h1>
+    <p style="text-align: center;">Вход в систему</p>
+
+    <div th:if="${errorMessage}" class="error" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/login}" method="post">
+        <label for="login">Логин</label>
+        <input type="text" id="login" name="login" placeholder="Введите логин" required="required"/>
+
+        <label for="password">Пароль</label>
+        <input type="password" id="password" name="password" placeholder="Введите пароль" required="required"/>
+
+        <button type="submit" class="btn">Войти</button>
+    </form>
+
+    <a th:href="@{/guest}" class="btn btn-secondary">Продолжить как гость</a>
+</div>
+</body>
+</html>
